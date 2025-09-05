@@ -21,4 +21,16 @@ public class PersonalController {
 		 public Page<UserInfo> listPage(int current,int size){
 			return personalService.listPage(current,size);
 		}
+	  
+	  @RequestMapping("/updateUserStatus")
+	  public int updateUserStatus(int userId,String status,String remark) {
+		  int num=personalService.updateUserStatus(userId,status,remark);
+		  return num;
+	  }
+	  @RequestMapping("/deleteUser")
+	  public int deleteUser(int userId) {
+		  return personalService.deleteUser(userId);
+	  }
+	  
+	  
 }
