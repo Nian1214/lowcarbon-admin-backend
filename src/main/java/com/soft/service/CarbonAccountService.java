@@ -31,4 +31,10 @@ public class CarbonAccountService {
 	@Autowired
 	private TravelRecordMapper travelRecordMapper;
 
+	//获取用户总数
+	public Long userCount () {
+	    QueryWrapper<CarbonAccount> queryWrapper = new QueryWrapper<>();
+	    Long userCount=CarbonAccountMapper.selectCount(queryWrapper);
+	    return userCount;
+	}
 }
