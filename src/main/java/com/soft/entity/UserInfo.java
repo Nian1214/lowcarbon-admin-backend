@@ -1,5 +1,7 @@
 package com.soft.entity;
 
+import java.time.LocalDateTime;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -19,22 +21,31 @@ public class UserInfo {
   //用户状态
   private String userStatus;
   //用户备注
-  private String userRemarks;
-
+  private String userRemark;
+  // 最后更新时间 
+  private LocalDateTime userRegisterTime;
 public String getUserStatus() {
 	return userStatus;
+}
+
+  public LocalDateTime getUserRegisterTime() {
+	return userRegisterTime;
+}
+
+public void setUserRegisterTime(LocalDateTime userRegisterTime) {
+	this.userRegisterTime = userRegisterTime;
 }
 
   public void setUserStatus(String userStatus) {
 	this.userStatus = userStatus;
   }
 
-  public String getUserRemarks() {
-	return userRemarks;
+  public String getUserRemark() {
+	return userRemark;
   }
 
-  public void setUserRemarks(String userRemarks) {
-	this.userRemarks = userRemarks;
+  public void setUserRemark(String userRemark) {
+	this.userRemark= userRemark;
   }
 
 public String getUserPhone() {
