@@ -44,4 +44,25 @@ public class CarbonAccountController {
 			int re=carbonAccountService.nowTotalCarbonEmission();
 		    return re;
 		}
+		//总积分排行
+		@RequestMapping("/sortByTotalCarbonEmission")
+		public List<List<String>> sortByTotalCarbonEmission() {
+		    return carbonAccountService.sortByTotalCarbonEmission();
+		}
+		//净积分排行
+		@RequestMapping("/sortByCarbonEmission")
+		public List<List<String>> sortByCarbonEmission() {
+		    return carbonAccountService.sortByCarbonEmission();
+		}
+		//获取居家行为数
+		@RequestMapping("/homeCount")
+		public int[] homeCount() {
+			return carbonAccountService.homeCount();
+		}
+		//获取出行行为数
+		@RequestMapping("/travelCount")
+		public int[] travelCount() {
+			return carbonAccountService.travelCount();
+		}
+		
 }
