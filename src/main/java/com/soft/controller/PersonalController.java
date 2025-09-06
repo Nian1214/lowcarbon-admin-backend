@@ -1,7 +1,12 @@
 package com.soft.controller;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,6 +36,36 @@ public class PersonalController {
 	  public int deleteUser(int userId) {
 		  return personalService.deleteUser(userId);
 	  }
+	 
 	  
-	  
+	  @RequestMapping("/batchUpdateStatus")
+	  public  Map<String,String> batchUpdateStatus(@RequestBody List<Map<String,Object>> tableStatus) {
+
+		  int count=personalService.batchUpdateStatus(tableStatus);
+			Map<String,String>rest=new HashMap<>();
+			if(count==tableStatus.size()) {
+				rest.put("state", "success");
+				rest.put("message", "成功禁用"+count+"个用户");
+			}
+			else {
+				rest.put("state", "error");
+				rest.put("message", "禁用出现错误，有"+(tableStatus.size()-count)+"个用户没有禁用");
+			}
+			return rest;
+	  }
+
+	  @RequestMapping("/batchUpdateStatusEnable")
+	  public Map<String,String> batchUpdateStatusEnable(@RequestBody List<Map<String,Object>> tableStatus){
+	  int count=personalService.batchUpdateStatusEnable(tableStatus);
+		Map<String,String>rest=new HashMap<>();
+		if(count==tableStatus.size()) {
+			rest.put("state", "success");
+			rest.put("message", "成功启用"+count+"个用户");
+		}
+		else {
+			rest.put("state", "error");
+			rest.put("message", "启用出现错误，有"+(tableStatus.size()-count)+"个用户没有启用");
+		}
+		return rest;
+	  }
 }

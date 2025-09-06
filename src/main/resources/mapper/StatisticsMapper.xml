@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.soft.mapper.StatisticsMapper">
+    <select id="selectUserGrowthTrend" parameterType="String" resultType="java.util.Map">
+        SELECT DATE_FORMAT(user_register_time, 
+            CASE #{timeRange}
+                WHEN 'week' THEN '%Y-%m-%d'
+                WHEN 'month' THEN '%Y-%m-%d'
+                WHEN 'year' THEN '%Y-%m'
+                ELSE '%Y-%m-%d'
+            END) AS date,
+               COUNT(*) AS userCount
+        FROM user_info
+        WHERE user_register_time BETWEEN
+            CASE #{timeRange}
+                WHEN 'week' THEN DATE_SUB(NOW(), INTERVAL 7 DAY)
+                WHEN 'month' THEN DATE_SUB(NOW(), INTERVAL 1 MONTH)
+                WHEN 'year' THEN DATE_SUB(NOW(), INTERVAL 1 YEAR)
+                ELSE DATE_SUB(NOW(), INTERVAL 7 DAY)
+            END
+            AND NOW()
+        GROUP BY date
+        ORDER BY date ASC
+    </select>
+</mapper>
