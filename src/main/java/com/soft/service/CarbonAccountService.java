@@ -1,10 +1,12 @@
 package com.soft.service;
 
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -188,9 +190,26 @@ public class CarbonAccountService {
 			return a;
 		}
 		//获取最近一周用户每日增长量
-		public int[] userCount12334567() {
+		public int[] userCount12334567(){
 			int[] a= {0,0,0,0,0,0,0};
-			
+			SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyyMMdd");
+			SimpleDateFormat fullFormat = new SimpleDateFormat("yyyyMMdd HH:mm:ss");
+			for(int i=0;i<7;i++) {
+				 try {
+			            Date today = new Date(System.currentTimeMillis() - 1000L * 60 * 60 * 24 * i);
+			            String dateStr = simpleDateFormat.format(today);
+			            String yesterday1 = dateStr + " 00:00:00";
+			            String yesterday2 = dateStr + " 23:59:59";
+			            Date startDate = fullFormat.parse(yesterday1);
+			            Date endDate = fullFormat.parse(yesterday2);
+			            QueryWrapper<CarbonAccount> ca = new QueryWrapper<>();
+			            ca.between("last_update_time", startDate, endDate);
+			            a[i] = CarbonAccountMapper.selectCount(ca).intValue();
+			        } catch (ParseException e) {
+			            e.printStackTrace();
+			            a[i] = 0;
+			        }
+			}
 			return a;
 		}
 }

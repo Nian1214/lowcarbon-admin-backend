@@ -64,5 +64,10 @@ public class CarbonAccountController {
 		public int[] travelCount() {
 			return carbonAccountService.travelCount();
 		}
+		//获取最近一周用户每日增长量
+		@RequestMapping("/userCount12334567")
+		public int[] userCount12334567() {
+			return carbonAccountService.userCount12334567();
+		}
 		
 }
