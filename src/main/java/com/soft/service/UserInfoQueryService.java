@@ -1,11 +1,13 @@
 package com.soft.service;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,10 +99,10 @@ public class UserInfoQueryService {
             	LocalDate mondaydefault = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
                 LocalDate nextdayWeeklydefault;
                 for(int i=0;i<7;i++) {
-                	nextdayWeekly=mondaydefault.plusDays(i);
-                	homeqw.eq("home_date", nextdayWeekly);
+                	nextdayWeeklydefault=mondaydefault.plusDays(i);
+                	homeqw.eq("home_date", nextdayWeeklydefault);
                 	homeRecordCount=homeRecordCount+homerecordmapper.selectCount(homeqw);
-                	travelqw.eq("travel_date", nextdayWeekly);
+                	travelqw.eq("travel_date", nextdayWeeklydefault);
                 	travelRecordCount=travelRecordCount+travelrecordmapper.selectCount(travelqw);
                 	map.put("星期"+(i+1), homeRecordCount+travelRecordCount);
                 	homeqw.clear();
@@ -114,4 +116,118 @@ public class UserInfoQueryService {
        
 	}
 	
+	public Map<String, BigDecimal> queryCarbonReductionByTimeRange(String timeRange) {
+	    LocalDate today = LocalDate.now();
+	    Date startDate = null;
+	    Date endDate = null;
+
+	    Map<String, BigDecimal> map = new LinkedHashMap<>();
+	    QueryWrapper<HomeRecord> homeqw = new QueryWrapper<>();
+	    QueryWrapper<TravelRecord> travelqw = new QueryWrapper<>();
+
+	    // 根据不同时间范围计算起止日期
+	    switch (timeRange) {
+	        case "week":
+	            LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+	            for (int i = 0; i < 7; i++) {
+	                LocalDate currentDay = monday.plusDays(i);
+	                homeqw.eq("home_date", currentDay);
+	                // 1. 查询当天所有家庭记录（改用selectList）
+	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
+	                // 2. 累加所有家庭记录的碳减排量
+	                BigDecimal homeTotal = homeRecords.stream()
+	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                travelqw.eq("travel_date", currentDay);
+	                // 同理处理出行记录
+	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
+	                BigDecimal travelTotal = travelRecords.stream()
+	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                // 总减排量
+	                BigDecimal total = homeTotal.add(travelTotal);
+	                map.put("星期" + (i + 1), total);
+
+	                homeqw.clear();
+	                travelqw.clear();
+	            }
+	            break;
+
+	        case "month":
+	            LocalDate firstDayOfMonth = today.withDayOfMonth(1);
+	            // 获取当月实际天数（避免循环32次导致无效日期）
+	            int totalDays = firstDayOfMonth.lengthOfMonth();
+	            for (int i = 0; i < totalDays; i++) {
+	                LocalDate currentDay = firstDayOfMonth.plusDays(i);
+	                homeqw.eq("home_date", currentDay);
+	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
+	                BigDecimal homeTotal = homeRecords.stream()
+	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                travelqw.eq("travel_date", currentDay);
+	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
+	                BigDecimal travelTotal = travelRecords.stream()
+	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                map.put((i + 1) + "号", homeTotal.add(travelTotal));
+	                homeqw.clear();
+	                travelqw.clear();
+	            }
+	            break;
+
+	        case "year":
+	            for (int month = 1; month <= 12; month++) {
+	                LocalDate firstDayYearly = LocalDate.of(today.getYear(), month, 1);
+	                LocalDate lastDayYearly = firstDayYearly.plusMonths(1).minusDays(1);
+	                startDate = java.sql.Date.valueOf(firstDayYearly);
+	                endDate = java.sql.Date.valueOf(lastDayYearly);
+
+	                homeqw.between("home_date", startDate, endDate);
+	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
+	                BigDecimal homeTotal = homeRecords.stream()
+	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                travelqw.between("travel_date", startDate, endDate);
+	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
+	                BigDecimal travelTotal = travelRecords.stream()
+	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                map.put("第" + month + "月", homeTotal.add(travelTotal));
+	                homeqw.clear();
+	                travelqw.clear();
+	            }
+	            break;
+
+	        default:
+	            // 同week逻辑
+	            LocalDate mondayDefault = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+	            for (int i = 0; i < 7; i++) {
+	                LocalDate currentDay = mondayDefault.plusDays(i);
+	                homeqw.eq("home_date", currentDay);
+	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
+	                BigDecimal homeTotal = homeRecords.stream()
+	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                travelqw.eq("travel_date", currentDay);
+	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
+	                BigDecimal travelTotal = travelRecords.stream()
+	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
+	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	                map.put("星期" + (i + 1), homeTotal.add(travelTotal));
+	                homeqw.clear();
+	                travelqw.clear();
+	            }
+	            break;
+	    }
+	    return map;
+	}
+
 }
