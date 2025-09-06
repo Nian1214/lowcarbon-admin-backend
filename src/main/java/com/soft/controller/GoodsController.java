@@ -23,8 +23,8 @@ public class GoodsController {
 	private GoodsService goodsService;
 	//查询所有商品
 	@RequestMapping("/queryAll")
-	public List<Goods>queeyAllGoods(){
-		return goodsService.queryAll();
+	public Map<String, Long> getGoodsStats() {
+		return goodsService.getGoodsStats();
 	}
 	//分页查询商品
 	@RequestMapping("/queryAllListPage")
