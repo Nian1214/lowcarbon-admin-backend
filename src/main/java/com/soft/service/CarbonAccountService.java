@@ -77,6 +77,7 @@ public class CarbonAccountService {
 			
 			return re;
 		}
+		
 		//获取总积分
 		public int nowTotalCarbonEmission() {
 			int re = 0;
