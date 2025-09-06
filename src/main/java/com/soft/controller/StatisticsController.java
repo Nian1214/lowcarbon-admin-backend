@@ -20,4 +20,9 @@ public class StatisticsController {
     public Object getUserGrowthTrend(@RequestParam String timeRange) {
         return statisticsService.getUserGrowthTrend(timeRange);
     }
+    
+    @RequestMapping("/userGrowthComparison")
+    public Object getUserGrowthComparison() {
+        return statisticsService.getUserGrowthComparison();
+    }
 }

@@ -22,4 +22,31 @@
         GROUP BY date
         ORDER BY date ASC
     </select>
+    
+    <!-- 获取指定周偏移量的用户数量 -->
+    <select id="selectUserCountByWeek" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+        FROM user_info
+        WHERE user_register_time BETWEEN
+            DATE_SUB(DATE_SUB(NOW(), INTERVAL WEEKDAY(NOW()) DAY), INTERVAL #{weekOffset} WEEK)
+            AND DATE_ADD(DATE_SUB(DATE_SUB(NOW(), INTERVAL WEEKDAY(NOW()) DAY), INTERVAL #{weekOffset} WEEK), INTERVAL 6 DAY)
+    </select>
+    
+    <!-- 获取指定月偏移量的用户数量 -->
+    <select id="selectUserCountByMonth" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+        FROM user_info
+        WHERE user_register_time BETWEEN
+            DATE_FORMAT(DATE_SUB(NOW(), INTERVAL #{monthOffset} MONTH), '%Y-%m-01')
+            AND LAST_DAY(DATE_SUB(NOW(), INTERVAL #{monthOffset} MONTH))
+    </select>
+    
+    <!-- 获取指定年偏移量的用户数量 -->
+    <select id="selectUserCountByYear" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*)
+        FROM user_info
+        WHERE user_register_time BETWEEN
+            CONCAT(YEAR(DATE_SUB(NOW(), INTERVAL #{yearOffset} YEAR)), '-01-01')
+            AND CONCAT(YEAR(DATE_SUB(NOW(), INTERVAL #{yearOffset} YEAR)), '-12-31')
+    </select>
 </mapper>
