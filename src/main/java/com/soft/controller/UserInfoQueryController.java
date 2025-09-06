@@ -1,0 +1,21 @@
+package com.soft.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.soft.service.UserInfoQueryService;
+
+@CrossOrigin
+@RestController
+@RequestMapping("/UserInfoQuery")
+public class UserInfoQueryController {
+      @Autowired
+      private UserInfoQueryService userinfoqueryservice;
+      @RequestMapping("/query")
+      public long queryrecords() {
+    	  long num= userinfoqueryservice.queryrecords();
+    	 return num;
+      }
+}
