@@ -26,7 +26,7 @@ public class UserInfoQueryService {
 	@Autowired
 	private TravelRecordMapper travelrecordmapper;
 	
-	public Map<String,Long> queryRecordsByTimeRange(String timeRange) {
+	public Map<String,Long> queryRecordsByTimeRange(String timeRange,int userId) {
 		LocalDate today = LocalDate.now();
         Date startDate = null;
         Date endDate = null;
@@ -49,8 +49,10 @@ public class UserInfoQueryService {
                 for(int i=0;i<7;i++) {
                 	nextdayWeekly=monday.plusDays(i);
                 	homeqw.eq("home_date", nextdayWeekly);
+                	homeqw.eq("user_id", userId);
                 	homeRecordCount=homeRecordCount+homerecordmapper.selectCount(homeqw);
                 	travelqw.eq("travel_date", nextdayWeekly);
+                	travelqw.eq("user_id", userId);
                 	travelRecordCount=travelRecordCount+travelrecordmapper.selectCount(travelqw);
                 	map.put("星期"+(i+1), homeRecordCount+travelRecordCount);
                 	homeqw.clear();
@@ -66,8 +68,10 @@ public class UserInfoQueryService {
                 for(int i=0;i<32;i++) {
                 	nextdayMonth=firstDayOfMonth.plusDays(i);
                 	homeqw.eq("home_date", nextdayMonth);
+                	homeqw.eq("user_id", userId);
                 	homeRecordCount=homeRecordCount+homerecordmapper.selectCount(homeqw);
                 	travelqw.eq("travel_date", nextdayMonth);
+                	travelqw.eq("user_id", userId);
                 	travelRecordCount=travelRecordCount+travelrecordmapper.selectCount(travelqw);
                 	map.put((i+1)+"号", homeRecordCount+travelRecordCount);
                 	homeqw.clear();
@@ -84,8 +88,10 @@ public class UserInfoQueryService {
                     startDate = java.sql.Date.valueOf(firstDayYearly);
                     endDate = java.sql.Date.valueOf(lastDayYearly);                 
                     homeqw.between("home_date", startDate, endDate);
+                    homeqw.eq("user_id", userId);
                     homeRecordCount = homerecordmapper.selectCount(homeqw);                   
                     travelqw.between("travel_date", startDate, endDate);
+                    travelqw.eq("user_id", userId);
                     travelRecordCount = travelrecordmapper.selectCount(travelqw);
                     map.put("第"+month+"月", homeRecordCount+travelRecordCount);
                     homeqw.clear();
@@ -101,8 +107,10 @@ public class UserInfoQueryService {
                 for(int i=0;i<7;i++) {
                 	nextdayWeeklydefault=mondaydefault.plusDays(i);
                 	homeqw.eq("home_date", nextdayWeeklydefault);
+                	homeqw.eq("user_id", userId);
                 	homeRecordCount=homeRecordCount+homerecordmapper.selectCount(homeqw);
                 	travelqw.eq("travel_date", nextdayWeeklydefault);
+                	travelqw.eq("user_id", userId);
                 	travelRecordCount=travelRecordCount+travelrecordmapper.selectCount(travelqw);
                 	map.put("星期"+(i+1), homeRecordCount+travelRecordCount);
                 	homeqw.clear();
@@ -116,7 +124,7 @@ public class UserInfoQueryService {
        
 	}
 	
-	public Map<String, BigDecimal> queryCarbonReductionByTimeRange(String timeRange) {
+	public Map<String, BigDecimal> queryCarbonReductionByTimeRange(String timeRange,int userId) {
 	    LocalDate today = LocalDate.now();
 	    Date startDate = null;
 	    Date endDate = null;
@@ -132,6 +140,7 @@ public class UserInfoQueryService {
 	            for (int i = 0; i < 7; i++) {
 	                LocalDate currentDay = monday.plusDays(i);
 	                homeqw.eq("home_date", currentDay);
+	                homeqw.eq("user_id", userId);
 	                // 1. 查询当天所有家庭记录（改用selectList）
 	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
 	                // 2. 累加所有家庭记录的碳减排量
@@ -140,6 +149,7 @@ public class UserInfoQueryService {
 	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 	                travelqw.eq("travel_date", currentDay);
+	                travelqw.eq("user_id", userId);
 	                // 同理处理出行记录
 	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
 	                BigDecimal travelTotal = travelRecords.stream()
@@ -162,12 +172,14 @@ public class UserInfoQueryService {
 	            for (int i = 0; i < totalDays; i++) {
 	                LocalDate currentDay = firstDayOfMonth.plusDays(i);
 	                homeqw.eq("home_date", currentDay);
+	                homeqw.eq("user_id", userId);
 	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
 	                BigDecimal homeTotal = homeRecords.stream()
 	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
 	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 	                travelqw.eq("travel_date", currentDay);
+	                travelqw.eq("user_id", userId);
 	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
 	                BigDecimal travelTotal = travelRecords.stream()
 	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
@@ -187,12 +199,14 @@ public class UserInfoQueryService {
 	                endDate = java.sql.Date.valueOf(lastDayYearly);
 
 	                homeqw.between("home_date", startDate, endDate);
+	                homeqw.eq("user_id", userId);
 	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
 	                BigDecimal homeTotal = homeRecords.stream()
 	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
 	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 	                travelqw.between("travel_date", startDate, endDate);
+	                travelqw.eq("user_id", userId);
 	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
 	                BigDecimal travelTotal = travelRecords.stream()
 	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
@@ -210,12 +224,14 @@ public class UserInfoQueryService {
 	            for (int i = 0; i < 7; i++) {
 	                LocalDate currentDay = mondayDefault.plusDays(i);
 	                homeqw.eq("home_date", currentDay);
+	                homeqw.eq("user_id", userId);
 	                List<HomeRecord> homeRecords = homerecordmapper.selectList(homeqw);
 	                BigDecimal homeTotal = homeRecords.stream()
 	                        .map(record -> record.getHomeCarbonReduction() != null ? record.getHomeCarbonReduction() : BigDecimal.ZERO)
 	                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 	                travelqw.eq("travel_date", currentDay);
+	                travelqw.eq("user_id", userId);
 	                List<TravelRecord> travelRecords = travelrecordmapper.selectList(travelqw);
 	                BigDecimal travelTotal = travelRecords.stream()
 	                        .map(record -> record.getTravelCarbonReduction() != null ? record.getTravelCarbonReduction() : BigDecimal.ZERO)
@@ -229,5 +245,7 @@ public class UserInfoQueryService {
 	    }
 	    return map;
 	}
+	
+	
 
 }

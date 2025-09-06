@@ -18,12 +18,12 @@ public class UserInfoQueryController {
       private UserInfoQueryService userinfoqueryservice;
     
       @RequestMapping("/queryactionsByTimeRange")
-      public Map<String,Long> queryByTimeRange(String timeRange) {
-    	  return userinfoqueryservice.queryRecordsByTimeRange(timeRange);
+      public Map<String,Long> queryByTimeRange(String timeRange,int userId) {
+    	  return userinfoqueryservice.queryRecordsByTimeRange(timeRange,userId);
       }
       
       @RequestMapping("/queryCarbonRedustionByTimeRange")
-      public Map<String,BigDecimal> queryCarbonReductionByTimeRange(String timeRange){
-    	  return userinfoqueryservice.queryCarbonReductionByTimeRange(timeRange);
+      public Map<String,BigDecimal> queryCarbonReductionByTimeRange(String timeRange,int userId){
+    	  return userinfoqueryservice.queryCarbonReductionByTimeRange(timeRange,userId);
       }
 }
