@@ -5,6 +5,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ public class UserInfoQueryService {
         Date startDate = null;
         Date endDate = null;
         
-        Map<String,Long> map=new HashMap<>();
+        Map<String,Long> map=new LinkedHashMap<>();
         // 查询家庭记录
         QueryWrapper<HomeRecord> homeqw = new QueryWrapper<>();
       
@@ -52,6 +53,8 @@ public class UserInfoQueryService {
                 	map.put("星期"+(i+1), homeRecordCount+travelRecordCount);
                 	homeqw.clear();
                 	travelqw.clear();
+                	homeRecordCount=0;
+                	travelRecordCount=0;
                 }
                 break;
             case "month":
@@ -67,6 +70,8 @@ public class UserInfoQueryService {
                 	map.put((i+1)+"号", homeRecordCount+travelRecordCount);
                 	homeqw.clear();
                 	travelqw.clear();
+                	homeRecordCount=0;
+                	travelRecordCount=0;
                 }
                 break;
             case "year":
@@ -83,6 +88,8 @@ public class UserInfoQueryService {
                     map.put("第"+month+"月", homeRecordCount+travelRecordCount);
                     homeqw.clear();
                     travelqw.clear();
+                    homeRecordCount=0;
+                	travelRecordCount=0;
                 }
                 break;
             default:
@@ -98,6 +105,8 @@ public class UserInfoQueryService {
                 	map.put("星期"+(i+1), homeRecordCount+travelRecordCount);
                 	homeqw.clear();
                 	travelqw.clear();
+                	homeRecordCount=0;
+                	travelRecordCount=0;
                 }
                 break;
         }
