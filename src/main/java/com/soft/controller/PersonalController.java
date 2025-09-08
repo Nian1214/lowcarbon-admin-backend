@@ -68,4 +68,22 @@ public class PersonalController {
 		}
 		return rest;
 	  }
+	  
+	  @RequestMapping("/queryOneUser")
+	  public UserInfo queryOneUser(int userId) {
+		  return personalService.queryUserById(userId);
+	  }
+	  
+	  @RequestMapping("/updateUserAll")
+	  public int updateUserAll(int userId,String userStatus,String userRemark,String userAddress,String userPhone,String userName) {
+		  int num=personalService.updateUserAll( userId, userStatus, userRemark, userAddress, userPhone, userName);
+		  return num;
+	  }
+	  
+	//输入userid，返回用户总积分
+		@RequestMapping("/nowTotalCarbonEmission")
+		public int nowTotalCarbonEmission(int userId) {
+			int re=personalService.nowTotalCarbonEmission(userId);
+			return re;
+		}
 }
