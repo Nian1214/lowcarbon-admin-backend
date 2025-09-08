@@ -18,7 +18,13 @@ public class UserWorkWithManage {
 	private String manageState;
 	private String manageResult;
 	private Date manageTime;
-	
+	private String manageReson;
+	public String getManageReson() {
+		return manageReson;
+	}
+	public void setManageReson(String manageReson) {
+		this.manageReson = manageReson;
+	}
 	public int getWorkId() {
 		return workId;
 	}

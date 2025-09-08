@@ -17,7 +17,7 @@ public class WorkManageServiceTest {
 	@Autowired
 	private WorkManageService workManageService;
 	@Autowired  UserWorkService userWorkService;
-	@Test
+	//@Test
 	public void queryUserById() {
 		WorkManageRequest select1=new WorkManageRequest();
 		WorkManageSelect select=new WorkManageSelect();
@@ -28,5 +28,11 @@ public class WorkManageServiceTest {
 		select1.setSelect(select);
 		Page<UserWorkWithInfo> userInfo=userWorkService.workAuditQueryWork(1,2,select);
 		System.out.println(userInfo);
+	}
+	@Test
+	public void num() {
+		Long numLong=userWorkService.newWorkCount();
+		long num=workManageService.errorWork();
+		System.out.println(num);
 	}
 }

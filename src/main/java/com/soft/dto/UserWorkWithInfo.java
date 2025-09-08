@@ -4,6 +4,7 @@ import java.sql.Date;
 import java.time.LocalDateTime;
 
 public class UserWorkWithInfo {
+	private int id;
 	private int workId;
 	//作品主题
    private String workTheme;
@@ -32,6 +33,20 @@ public class UserWorkWithInfo {
    private LocalDateTime userRegisterTime;
    //作品审核状态
    private String manageState;
+   //作品审核结果
+   private String manageResult;
+   public int getId() {
+	return id;
+}
+   public void setId(int id) {
+	this.id = id;
+   }
+   public String getManageResult() {
+	return manageResult;
+}
+   public void setManageResult(String manageResult) {
+	this.manageResult = manageResult;
+   }
    public int getWorkId() {
 	return workId;
    }
