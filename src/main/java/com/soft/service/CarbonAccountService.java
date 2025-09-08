@@ -3,6 +3,7 @@ package com.soft.service;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -80,7 +83,6 @@ public class CarbonAccountService {
 			
 			return re;
 		}
-		
 		//获取总积分
 		public int nowTotalCarbonEmission() {
 			int re = 0;
@@ -228,5 +230,193 @@ public class CarbonAccountService {
 		        }
 		    }
 		    return counts;
+		}
+		// 获取过去30天用户每日增长量
+		public int[] userCountByLast30Days() {
+		    int[] counts = new int[30];
+		    // 定义日期时间格式化器
+		    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+		    DateTimeFormatter fullFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HH:mm:ss");
+		    
+		    // 获取当前时间，作为基准时间
+		    LocalDateTime now = LocalDateTime.now();
+		    
+		    for (int i = 0; i < 30; i++) {
+		        try {
+		            // 计算目标日期（从今天往前推i天）
+		            LocalDateTime targetDate = now.minus(i, ChronoUnit.DAYS);
+		            // 格式化日期部分
+		            String dateStr = dateFormatter.format(targetDate);
+		            
+		            // 构建当天的开始和结束时间
+		            String startTimeStr = dateStr + " 00:00:00";
+		            String endTimeStr = dateStr + " 23:59:59";
+		            
+		            // 解析为LocalDateTime
+		            LocalDateTime startDate = LocalDateTime.parse(startTimeStr, fullFormatter);
+		            LocalDateTime endDate = LocalDateTime.parse(endTimeStr, fullFormatter);
+		            
+		            // 构建查询条件
+		            QueryWrapper<CarbonAccount> queryWrapper = new QueryWrapper<>();
+		            queryWrapper.between("last_update_time", startDate, endDate);
+		            
+		            // 执行查询并计数
+		            counts[i] = CarbonAccountMapper.selectCount(queryWrapper).intValue();
+		        } catch (Exception e) {
+		            e.printStackTrace();
+		            counts[i] = 0;
+		        }
+		    }
+		    return counts;
+		}
+
+		// 获取过去12个月用户每月增长量
+		public int[] userCountByLast12Months() {
+		    int[] counts = new int[12];
+		    // 获取当前时间，作为基准时间
+		    LocalDateTime now = LocalDateTime.now();
+		    
+		    for (int i = 0; i < 12; i++) {
+		        try {
+		            // 计算目标月份（从当前月往前推i个月）
+		            LocalDateTime targetMonth = now.minus(i, ChronoUnit.MONTHS);
+		            // 获取该月的第一天和最后一天
+		            LocalDateTime firstDayOfMonth = targetMonth.with(TemporalAdjusters.firstDayOfMonth()).withHour(0).withMinute(0).withSecond(0);
+		            LocalDateTime lastDayOfMonth = targetMonth.with(TemporalAdjusters.lastDayOfMonth()).withHour(23).withMinute(59).withSecond(59);
+		            
+		            // 构建查询条件
+		            QueryWrapper<CarbonAccount> queryWrapper = new QueryWrapper<>();
+		            queryWrapper.between("last_update_time", firstDayOfMonth, lastDayOfMonth);
+		            
+		            // 执行查询并计数
+		            counts[i] = CarbonAccountMapper.selectCount(queryWrapper).intValue();
+		        } catch (Exception e) {
+		            e.printStackTrace();
+		            counts[i] = 0;
+		        }
+		    }
+		    return counts;
+		}
+
+		// 一周内的各种居家行为计数（按天统计）
+		public int[][] homeCount1234567() {
+		    String[] actions = {"节水", "节电", "衣物回收"};
+		    int[][] result = new int[3][7];
+		    LocalDate today = LocalDate.now();
+		    for (int i = 0; i < actions.length; i++) {
+		        String action = actions[i];
+		        for (int day = 0; day < 7; day++) {
+		            LocalDate targetDate = today.minusDays(day);
+		            QueryWrapper<HomeRecord> query = new QueryWrapper<>();
+		            query.eq("home_action_name", action)
+		            .apply("DATE(home_date) = {0}", targetDate.toString());
+		            result[i][day] = homeRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
+		}
+		// 一周内的各种出行行为计数（按天统计）
+		public int[][] travelCountByWeek() {
+		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
+		    int[][] result = new int[travelModes.length][7];
+		    LocalDate today = LocalDate.now();
+		    for (int i = 0; i < travelModes.length; i++) {
+		        String mode = travelModes[i];
+		        for (int day = 0; day < 7; day++) {
+		            LocalDate targetDate = today.minusDays(day);
+		            QueryWrapper<TravelRecord> query = new QueryWrapper<>();
+		            query.eq("travel_mode", mode)
+		                 .apply("DATE(travel_date) = {0}", targetDate.toString());
+		            result[i][day] = travelRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
+		}
+		// 过去30天内每天的居家行为计数（按天统计）
+		public int[][] homeCountByLast30Days() {
+		    String[] actions = {"节水", "节电", "衣物回收"};
+		    int[][] result = new int[actions.length][30];
+		    LocalDate today = LocalDate.now();
+		    
+		    for (int i = 0; i < actions.length; i++) {
+		        String action = actions[i];
+		        for (int day = 0; day < 30; day++) {
+		            // 计算过去30天的每一天（0表示今天，29表示29天前）
+		            LocalDate targetDate = today.minusDays(day);
+		            QueryWrapper<HomeRecord> query = new QueryWrapper<>();
+		            query.eq("home_action_name", action)
+		                 .apply("DATE(home_date) = {0}", targetDate.toString());
+		            result[i][day] = homeRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
+		}
+
+		// 过去12个月内每个月的居家行为计数（按月统计）
+		public int[][] homeCountByLast12Months() {
+		    String[] actions = {"节水", "节电", "衣物回收"};
+		    int[][] result = new int[actions.length][12];
+		    LocalDate today = LocalDate.now();
+		    
+		    for (int i = 0; i < actions.length; i++) {
+		        String action = actions[i];
+		        for (int month = 0; month < 12; month++) {
+		            // 计算过去12个月的每个月（0表示当前月，11表示11个月前）
+		            LocalDate targetMonth = today.minusMonths(month);
+		            int targetYear = targetMonth.getYear();
+		            int targetMonthValue = targetMonth.getMonthValue();
+		            
+		            QueryWrapper<HomeRecord> query = new QueryWrapper<>();
+		            query.eq("home_action_name", action)
+		                 .apply("YEAR(home_date) = {0} AND MONTH(home_date) = {1}", 
+		                        targetYear, targetMonthValue);
+		            result[i][month] = homeRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
+		}
+
+		// 过去30天内每天的出行行为计数（按天统计）
+		public int[][] travelCountByLast30Days() {
+		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
+		    int[][] result = new int[travelModes.length][30];
+		    LocalDate today = LocalDate.now();
+		    
+		    for (int i = 0; i < travelModes.length; i++) {
+		        String mode = travelModes[i];
+		        for (int day = 0; day < 30; day++) {
+		            // 计算过去30天的每一天（0表示今天，29表示29天前）
+		            LocalDate targetDate = today.minusDays(day);
+		            QueryWrapper<TravelRecord> query = new QueryWrapper<>();
+		            query.eq("travel_mode", mode)
+		                 .apply("DATE(travel_date) = {0}", targetDate.toString());
+		            result[i][day] = travelRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
+		}
+
+		// 过去12个月内每个月的出行行为计数（按月统计）
+		public int[][] travelCountByLast12Months() {
+		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
+		    int[][] result = new int[travelModes.length][12];
+		    LocalDate today = LocalDate.now();
+		    
+		    for (int i = 0; i < travelModes.length; i++) {
+		        String mode = travelModes[i];
+		        for (int month = 0; month < 12; month++) {
+		            // 计算过去12个月的每个月（0表示当前月，11表示11个月前）
+		            LocalDate targetMonth = today.minusMonths(month);
+		            int targetYear = targetMonth.getYear();
+		            int targetMonthValue = targetMonth.getMonthValue();
+		            
+		            QueryWrapper<TravelRecord> query = new QueryWrapper<>();
+		            query.eq("travel_mode", mode)
+		                 .apply("YEAR(travel_date) = {0} AND MONTH(travel_date) = {1}", 
+		                        targetYear, targetMonthValue);
+		            result[i][month] = travelRecordMapper.selectCount(query).intValue();
+		        }
+		    }
+		    return result;
 		}
 }

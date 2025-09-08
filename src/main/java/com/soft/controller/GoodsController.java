@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -31,6 +32,16 @@ public class GoodsController {
 	public Page<Goods> queryGoodsListPage(int current,int size){
 		return goodsService.queryGoodslistPage(current, size);
 	}
+	// 带条件的分页查询
+		@RequestMapping("/queryByCondition")
+		public Page<Goods> queryByCondition(
+				@RequestParam int current, 
+				@RequestParam int size,
+				@RequestParam(required = false) String goodsName,
+				@RequestParam(required = false) String goodsType,
+				@RequestParam(required = false) String goodsStatus) {
+			return goodsService.queryGoodsByCondition(current, size, goodsName, goodsType, goodsStatus);
+		}
 	//添加商品
 	@RequestMapping("/addGoods")
 	public Map<String, String> addGoods(@RequestBody Goods goods){
@@ -66,4 +77,35 @@ public class GoodsController {
 	         return rest;
 		}
 	}
+	//根据商品Id修改商品详情
+	@RequestMapping("/updateGoods")
+	public Map<String, String> updateGoods(@RequestBody Goods goods){
+		int num=goodsService.updateGoodsById(goods);
+		 Map<String, String> rest = new HashMap<>();
+		 if(num==1) {
+			 rest.put("state", "success");
+	         rest.put("message", "修改成功");
+	         return rest;
+		}else {
+			rest.put("state", "error");
+	         rest.put("message", "修改失败");
+	         return rest;
+		}
+	}
+	//查询一个
+	@RequestMapping("/queryOne")
+	public Goods queryOne(String goodsId) {
+		return goodsService.queryOne(goodsId);
+	}
+	//根据状态
+	@RequestMapping("/queryByStatus")
+	public List<Map<String, String>> queryGoodsByStatus(String goodsStatus) {
+		return goodsService.queryGoodsByStatus(goodsStatus);
+	}
+	//根据类型
+	@RequestMapping("/queryByType")
+	public List<Map<String, String>> queryGoodsByType(String goodsType) {
+		return goodsService.queryGoodsByType(goodsType);
+	}
 }
+
