@@ -108,6 +108,16 @@ CREATE TABLE `travel_record` (
   PRIMARY KEY (`travel_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS `user_comments` (
+  `comment_id` INT(11) NOT NULL AUTO_INCREMENT COMMENT '评论唯一ID',
+  `comment_user_id` INT(11) NOT NULL COMMENT '评论用户ID（关联users.user_id）',
+  `be_commented_user_id` INT(11) NOT NULL COMMENT '被评论用户ID（关联users.user_id）',
+  `be_commented_work_id` INT(11) NOT NULL COMMENT '被评论的作品id',
+  `comment_content` VARCHAR(255 ) NOT NULL COMMENT '评论内容',
+  `comment_date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论日期',
+  `comment_status` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '评论状态：1=正常，0=审核中，-1=已删除',
+  PRIMARY KEY (`comment_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- ----------------------------
 -- Table structure for user_info
 -- ----------------------------
