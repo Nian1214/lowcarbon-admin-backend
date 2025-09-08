@@ -70,5 +70,47 @@ public class CarbonAccountController {
 		public int[] userCount12334567() {
 			return carbonAccountService.userCount12334567();
 		}
-		
+		// 获取过去30天用户每日增长量
+		@RequestMapping("/userCountByLast30Days")
+		public int[] userCountByLast30Days() {
+		    return carbonAccountService.userCountByLast30Days();
+		}
+
+		// 获取过去12个月用户每月增长量
+		@RequestMapping("/userCountByLast12Months")
+		public int[] userCountByLast12Months() {
+		    return carbonAccountService.userCountByLast12Months();
+		}
+		//一周内的各种居家行为计数
+		@RequestMapping("/homeCount1234567")
+		public int[][] homeCount1234567(){
+			return carbonAccountService.homeCount1234567();
+		}
+		// 一周内的各种出行行为计数
+		@RequestMapping("/travelCountByWeek")
+		public int[][] travelCountByWeek() {
+			return carbonAccountService.travelCountByWeek();
+		}
+		// 过去30天内每天的居家行为计数（按天统计）
+		@RequestMapping("/homeCountByLast30Days")
+		public int[][] homeCountByLast30Days() {
+			return carbonAccountService.homeCountByLast30Days();
+		}
+		// 过去30天内每天的出行行为计数（按天统计）
+		@RequestMapping("/travelCountByLast30Days")
+		public int[][] travelCountByLast30Days() {
+		    return carbonAccountService.travelCountByLast30Days();
+		}
+
+		// 过去12个月内每个月的居家行为计数（按月统计）
+		@RequestMapping("/homeCountByLast12Months")
+		public int[][] homeCountByLast12Months() {
+		    return carbonAccountService.homeCountByLast12Months();
+		}
+
+		// 过去12个月内每个月的出行行为计数（按月统计）
+		@RequestMapping("/travelCountByLast12Months")
+		public int[][] travelCountByLast12Months() {
+		    return carbonAccountService.travelCountByLast12Months();
+		}
 }
