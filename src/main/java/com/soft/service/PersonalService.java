@@ -1,6 +1,8 @@
 package com.soft.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,4 +114,13 @@ public class PersonalService {
 		    re = newca.intValue();
 			return re;
 		}
+		
+		 public int getTodayNewUsers() {
+		        // 获取今天的日期（格式：yyyy-MM-dd）
+		        LocalDate today = LocalDate.now();
+		        String todayStr = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+		        
+		        // 查询今天注册的用户数量
+		        return userInfoMapper.countUsersByRegisterDate(todayStr);
+		    }
 }

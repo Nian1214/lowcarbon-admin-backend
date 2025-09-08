@@ -86,4 +86,10 @@ public class PersonalController {
 			int re=personalService.nowTotalCarbonEmission(userId);
 			return re;
 		}
+		
+		  // 新增：查询今天注册的用户数量
+	    @RequestMapping("/todayNewUsers")
+	    public int getTodayNewUsers() {
+	        return personalService.getTodayNewUsers();
+	    }
 }
