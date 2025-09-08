@@ -8,18 +8,19 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.soft.service.CarbonAccountService;
-
+@CrossOrigin
 @RestController
 @RequestMapping("/CarbonAccountController")
 public class CarbonAccountController {
 	@Autowired
 	private CarbonAccountService carbonAccountService;
 
-		@RequestMapping("/userCoun")
+		@RequestMapping("/userCount")
 		//返回用户总数
 		public long userCount() {
 			long a=carbonAccountService.userCount();

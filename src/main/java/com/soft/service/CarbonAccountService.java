@@ -4,11 +4,12 @@ import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-
+import java.time.temporal.ChronoUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -173,16 +174,16 @@ public class CarbonAccountService {
 		public int[] travelCount() {
 			int[] a= {0,0,0,0,0};
 			QueryWrapper<TravelRecord>tr=new QueryWrapper<>();
-			tr.eq("travel_mode", "地铁");
+			tr.eq("travel_mode", "步行");
 			a[0]=travelRecordMapper.selectCount(tr).intValue();
 			QueryWrapper<TravelRecord>tr1=new QueryWrapper<>();
-			tr1.eq("travel_mode", "公交");
+			tr1.eq("travel_mode", "地铁");
 			a[1]=travelRecordMapper.selectCount(tr1).intValue();
 			QueryWrapper<TravelRecord>tr2=new QueryWrapper<>();
-			tr2.eq("travel_mode", "步行");
+			tr2.eq("travel_mode", "自行车");
 			a[2]=travelRecordMapper.selectCount(tr2).intValue();
 			QueryWrapper<TravelRecord>tr3=new QueryWrapper<>();
-			tr3.eq("travel_mode", "自行车");
+			tr3.eq("travel_mode", "公交");
 			a[3]=travelRecordMapper.selectCount(tr3).intValue();
 			QueryWrapper<TravelRecord>tr4=new QueryWrapper<>();
 			tr4.eq("travel_mode", "拼车");
@@ -190,26 +191,42 @@ public class CarbonAccountService {
 			return a;
 		}
 		//获取最近一周用户每日增长量
-		public int[] userCount12334567(){
-			int[] a= {0,0,0,0,0,0,0};
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyyMMdd");
-			SimpleDateFormat fullFormat = new SimpleDateFormat("yyyyMMdd HH:mm:ss");
-			for(int i=0;i<7;i++) {
-				 try {
-			            Date today = new Date(System.currentTimeMillis() - 1000L * 60 * 60 * 24 * i);
-			            String dateStr = simpleDateFormat.format(today);
-			            String yesterday1 = dateStr + " 00:00:00";
-			            String yesterday2 = dateStr + " 23:59:59";
-			            Date startDate = fullFormat.parse(yesterday1);
-			            Date endDate = fullFormat.parse(yesterday2);
-			            QueryWrapper<CarbonAccount> ca = new QueryWrapper<>();
-			            ca.between("last_update_time", startDate, endDate);
-			            a[i] = CarbonAccountMapper.selectCount(ca).intValue();
-			        } catch (ParseException e) {
-			            e.printStackTrace();
-			            a[i] = 0;
-			        }
-			}
-			return a;
+		public int[] userCount12334567() {
+		    int[] counts = new int[7];
+		    // 定义日期时间格式化器
+		    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+		    DateTimeFormatter fullFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HH:mm:ss");
+		    
+		    // 获取当前时间，作为基准时间
+		    LocalDateTime now = LocalDateTime.now();
+		    
+		    for (int i = 0; i < 7; i++) {
+		        try {
+		            // 计算目标日期（从今天往前推i天）
+		            LocalDateTime targetDate = now.minus(i, ChronoUnit.DAYS);
+		            // 格式化日期部分
+		            String dateStr = dateFormatter.format(targetDate);
+		            
+		            // 构建当天的开始和结束时间
+		            String startTimeStr = dateStr + " 00:00:00";
+		            String endTimeStr = dateStr + " 23:59:59";
+		            
+		            // 解析为LocalDateTime
+		            LocalDateTime startDate = LocalDateTime.parse(startTimeStr, fullFormatter);
+		            LocalDateTime endDate = LocalDateTime.parse(endTimeStr, fullFormatter);
+		            
+		            // 构建查询条件
+		            QueryWrapper<CarbonAccount> queryWrapper = new QueryWrapper<>();
+		            // 注意：如果数据库字段是datetime类型，MyBatis-Plus可以直接支持LocalDateTime
+		            queryWrapper.between("last_update_time", startDate, endDate);
+		            
+		            // 执行查询并计数
+		            counts[i] = CarbonAccountMapper.selectCount(queryWrapper).intValue();
+		        } catch (Exception e) {
+		            e.printStackTrace();
+		            counts[i] = 0;
+		        }
+		    }
+		    return counts;
 		}
 }
