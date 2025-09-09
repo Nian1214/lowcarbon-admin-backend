@@ -192,7 +192,6 @@ public class CarbonAccountService {
 			a[4]=travelRecordMapper.selectCount(tr4).intValue();
 			return a;
 		}
-		//获取最近一周用户每日增长量
 		public int[] userCount12334567() {
 		    int[] counts = new int[7];
 		    // 定义日期时间格式化器
@@ -229,9 +228,13 @@ public class CarbonAccountService {
 		            counts[i] = 0;
 		        }
 		    }
+		    
+		    // 翻转数组顺序
+		    reverseArray(counts);
 		    return counts;
 		}
-		// 获取过去30天用户每日增长量
+
+		// 获取过去30天用户每日增长量（已翻转顺序）
 		public int[] userCountByLast30Days() {
 		    int[] counts = new int[30];
 		    // 定义日期时间格式化器
@@ -267,10 +270,13 @@ public class CarbonAccountService {
 		            counts[i] = 0;
 		        }
 		    }
+		    
+		    // 翻转数组顺序
+		    reverseArray(counts);
 		    return counts;
 		}
 
-		// 获取过去12个月用户每月增长量
+		// 获取过去12个月用户每月增长量（已翻转顺序）
 		public int[] userCountByLast12Months() {
 		    int[] counts = new int[12];
 		    // 获取当前时间，作为基准时间
@@ -295,10 +301,32 @@ public class CarbonAccountService {
 		            counts[i] = 0;
 		        }
 		    }
+		    
+		    // 翻转数组顺序
+		    reverseArray(counts);
 		    return counts;
 		}
 
-		// 一周内的各种居家行为计数（按天统计）
+		// 数组反转工具方法
+		private void reverseArray(int[] array) {
+		    if (array == null || array.length <= 1) {
+		        return;
+		    }
+		    int left = 0;
+		    int right = array.length - 1;
+		    while (left < right) {
+		        // 交换元素
+		        int temp = array[left];
+		        array[left] = array[right];
+		        array[right] = temp;
+		        // 移动指针
+		        left++;
+		        right--;
+		    }
+		}
+
+
+		// 一周内的各种居家行为计数（按天统计，已翻转每行顺序）
 		public int[][] homeCount1234567() {
 		    String[] actions = {"节水", "节电", "衣物回收"};
 		    int[][] result = new int[3][7];
@@ -313,9 +341,12 @@ public class CarbonAccountService {
 		            result[i][day] = homeRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
-		// 一周内的各种出行行为计数（按天统计）
+
+		// 一周内的各种出行行为计数（按天统计，已翻转每行顺序）
 		public int[][] travelCountByWeek() {
 		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
 		    int[][] result = new int[travelModes.length][7];
@@ -330,9 +361,12 @@ public class CarbonAccountService {
 		            result[i][day] = travelRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
-		// 过去30天内每天的居家行为计数（按天统计）
+
+		// 过去30天内每天的居家行为计数（按天统计，已翻转每行顺序）
 		public int[][] homeCountByLast30Days() {
 		    String[] actions = {"节水", "节电", "衣物回收"};
 		    int[][] result = new int[actions.length][30];
@@ -341,7 +375,6 @@ public class CarbonAccountService {
 		    for (int i = 0; i < actions.length; i++) {
 		        String action = actions[i];
 		        for (int day = 0; day < 30; day++) {
-		            // 计算过去30天的每一天（0表示今天，29表示29天前）
 		            LocalDate targetDate = today.minusDays(day);
 		            QueryWrapper<HomeRecord> query = new QueryWrapper<>();
 		            query.eq("home_action_name", action)
@@ -349,10 +382,12 @@ public class CarbonAccountService {
 		            result[i][day] = homeRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
 
-		// 过去12个月内每个月的居家行为计数（按月统计）
+		// 过去12个月内每个月的居家行为计数（按月统计，已翻转每行顺序）
 		public int[][] homeCountByLast12Months() {
 		    String[] actions = {"节水", "节电", "衣物回收"};
 		    int[][] result = new int[actions.length][12];
@@ -361,7 +396,6 @@ public class CarbonAccountService {
 		    for (int i = 0; i < actions.length; i++) {
 		        String action = actions[i];
 		        for (int month = 0; month < 12; month++) {
-		            // 计算过去12个月的每个月（0表示当前月，11表示11个月前）
 		            LocalDate targetMonth = today.minusMonths(month);
 		            int targetYear = targetMonth.getYear();
 		            int targetMonthValue = targetMonth.getMonthValue();
@@ -373,10 +407,12 @@ public class CarbonAccountService {
 		            result[i][month] = homeRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
 
-		// 过去30天内每天的出行行为计数（按天统计）
+		// 过去30天内每天的出行行为计数（按天统计，已翻转每行顺序）
 		public int[][] travelCountByLast30Days() {
 		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
 		    int[][] result = new int[travelModes.length][30];
@@ -385,7 +421,6 @@ public class CarbonAccountService {
 		    for (int i = 0; i < travelModes.length; i++) {
 		        String mode = travelModes[i];
 		        for (int day = 0; day < 30; day++) {
-		            // 计算过去30天的每一天（0表示今天，29表示29天前）
 		            LocalDate targetDate = today.minusDays(day);
 		            QueryWrapper<TravelRecord> query = new QueryWrapper<>();
 		            query.eq("travel_mode", mode)
@@ -393,10 +428,12 @@ public class CarbonAccountService {
 		            result[i][day] = travelRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
 
-		// 过去12个月内每个月的出行行为计数（按月统计）
+		// 过去12个月内每个月的出行行为计数（按月统计，已翻转每行顺序）
 		public int[][] travelCountByLast12Months() {
 		    String[] travelModes = {"步行", "地铁", "自行车", "公交", "拼车"};
 		    int[][] result = new int[travelModes.length][12];
@@ -405,7 +442,6 @@ public class CarbonAccountService {
 		    for (int i = 0; i < travelModes.length; i++) {
 		        String mode = travelModes[i];
 		        for (int month = 0; month < 12; month++) {
-		            // 计算过去12个月的每个月（0表示当前月，11表示11个月前）
 		            LocalDate targetMonth = today.minusMonths(month);
 		            int targetYear = targetMonth.getYear();
 		            int targetMonthValue = targetMonth.getMonthValue();
@@ -417,6 +453,36 @@ public class CarbonAccountService {
 		            result[i][month] = travelRecordMapper.selectCount(query).intValue();
 		        }
 		    }
+		    // 翻转每一行的数据顺序
+		    reverseEachRow(result);
 		    return result;
 		}
+
+		// 翻转二维数组中每一行的顺序
+		private void reverseEachRow(int[][] array) {
+		    if (array == null || array.length == 0) {
+		        return;
+		    }
+		    
+		    for (int i = 0; i < array.length; i++) {
+		        int[] row = array[i];
+		        if (row == null || row.length <= 1) {
+		            continue;
+		        }
+		        
+		        // 翻转当前行
+		        int left = 0;
+		        int right = row.length - 1;
+		        while (left < right) {
+		            // 交换元素
+		            int temp = row[left];
+		            row[left] = row[right];
+		            row[right] = temp;
+		            // 移动指针
+		            left++;
+		            right--;
+		        }
+		    }
+		}
+
 }

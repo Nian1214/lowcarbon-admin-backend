@@ -82,7 +82,7 @@ public class CarbonAccountController {
 		    return carbonAccountService.userCountByLast12Months();
 		}
 		//一周内的各种居家行为计数
-		@RequestMapping("/homeCount1234567")
+		@RequestMapping("/homeCountByWeek")
 		public int[][] homeCount1234567(){
 			return carbonAccountService.homeCount1234567();
 		}
