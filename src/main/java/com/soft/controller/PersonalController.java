@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,11 +22,30 @@ import com.soft.service.PersonalService;
 public class PersonalController {
 	@Autowired
 	private PersonalService personalService;
-	  @RequestMapping("/queryUserList")
+	@RequestMapping("/queryUserList")
+	public Page<UserInfo> listPage(
+			@RequestParam int current,
+			@RequestParam int size,
+			@RequestParam(required = false ,defaultValue = "") String keyword,
+			@RequestParam(required = false,defaultValue = "") String userPhone,
+			@RequestParam(required = false,defaultValue = "") String nickname,
+			@RequestParam(required = false,defaultValue = "") String phone,
+			@RequestParam(required = false,defaultValue = "") String userStatus,
+			@RequestParam(required = false,defaultValue = "") String startTime,
+			@RequestParam(required = false,defaultValue = "") String endTime) {
 		
-		 public Page<UserInfo> listPage(int current,int size){
-			return personalService.listPage(current,size);
-		}
+		// 创建查询条件Map
+		Map<String, Object> params = new HashMap<>();
+		params.put("keyword", keyword);
+		params.put("userPhone", userPhone);
+		params.put("nickname", nickname);
+		params.put("phone", phone);
+		params.put("userStatus", userStatus);
+		params.put("startTime", startTime);
+		params.put("endTime", endTime);
+		
+		return personalService.listPage(current, size, params);
+	}
 	  
 	  @RequestMapping("/updateUserStatus")
 	  public int updateUserStatus(int userId,String status,String remark) {

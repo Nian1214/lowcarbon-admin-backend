@@ -25,9 +25,58 @@ public class PersonalService {
 	private UserInfoMapper userInfoMapper;
 	@Autowired
 	private CarbonAccountMapper carbonAccountMapper;
-	public Page<UserInfo> listPage(int current,int size){
-    	Page<UserInfo>page=new Page<>(current,size);
-    	return userInfoMapper.selectPage(page, null);
+
+	public Page<UserInfo> listPage(int current, int size, Map<String, Object> params) {
+    	Page<UserInfo> page = new Page<>(current, size);
+    	QueryWrapper<UserInfo> queryWrapper = new QueryWrapper<>();
+    	
+    	// 关键词搜索（用户账号/昵称/手机号）
+    	String keyword = (String) params.get("keyword");
+    	if (keyword != null && !keyword.isEmpty()) {
+    		queryWrapper.and(wrapper -> wrapper
+    				.like("user_phone", keyword)
+    				.or().like("user_name", keyword)
+    				.or().like("user_phone", keyword));
+    	}
+    	
+    	// 用户账号精确搜索
+    	String userPhone = (String) params.get("userPhone");
+    	if (userPhone != null && !userPhone.isEmpty()) {
+    		queryWrapper.like("user_phone", userPhone);
+    	}
+    	
+    	// 昵称精确搜索
+    	String nickname = (String) params.get("nickname");
+    	if (nickname != null && !nickname.isEmpty()) {
+    		queryWrapper.like("user_name", nickname);
+    	}
+    	
+    	// 手机号精确搜索
+    	String phone = (String) params.get("phone");
+    	if (phone != null && !phone.isEmpty()) {
+    		queryWrapper.like("user_phone", phone);
+    	}
+    	
+    	// 状态筛选
+    	String userStatus = (String) params.get("userStatus");
+    	if (userStatus != null && !userStatus.isEmpty()) {
+    		queryWrapper.eq("user_status", userStatus);
+    	}
+    	
+    	// 注册时间范围筛选
+    	String startTime = (String) params.get("startTime");
+    	String endTime = (String) params.get("endTime");
+    	if (startTime != null && !startTime.isEmpty()) {
+    		queryWrapper.ge("user_register_time", startTime);
+    	}
+    	if (endTime != null && !endTime.isEmpty()) {
+    		queryWrapper.le("user_register_time", endTime);
+    	}
+    	
+    	// 默认按注册时间倒序排序
+    	queryWrapper.orderByDesc("user_register_time");
+    	
+    	return userInfoMapper.selectPage(page, queryWrapper);
     }
 	
 	//更新账户状态
