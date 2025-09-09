@@ -48,7 +48,7 @@ public class OrdersService {
 	    stats.put("done", done);
 	    // 运输中订单数量
 	    QueryWrapper<Orders> pendingWrapper = new QueryWrapper<>();
-	    pendingWrapper.in("orders_status", Arrays.asList("pending", "已发货 运输中"));
+	    pendingWrapper.in("orders_status", Arrays.asList("pending", "运输中"));
 	    long pending = ordersMapper.selectCount(pendingWrapper);
 	    stats.put("pending", pending);
 
