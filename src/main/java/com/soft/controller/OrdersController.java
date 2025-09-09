@@ -59,4 +59,8 @@ public class OrdersController {
 	public Map<String, Long> getGoodsTypeCountInOrders() {
 		return ordersService.getGoodsTypeCountInOrders();
 	}
+	@RequestMapping("/getRecent7DaysOrderStats")
+    public Map<String, Object> getRecent7DaysOrderStats() {
+        return ordersService.getRecent7DaysOrderStats();
+    }
 }

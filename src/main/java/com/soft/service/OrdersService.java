@@ -1,5 +1,8 @@
 package com.soft.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -122,6 +125,69 @@ public class OrdersService {
 	    }
 	    
 	    return typeCount;
+	}
+	
+	// 获取近7天每日订单数量统计
+	public Map<String, Object> getRecent7DaysOrderStats() {
+	    Map<String, Object> result = new HashMap<>();
+	    List<String> dateList = new ArrayList<>();
+	    List<Integer> orderCountList = new ArrayList<>();
+	    
+	    // 获取当前时间和7天前的时间
+	    LocalDateTime now = LocalDateTime.now();
+	    LocalDateTime sevenDaysAgo = now.minusDays(6); // 6天前，包含今天共7天
+	    
+	    // 按日期分组查询
+	    QueryWrapper<Orders> queryWrapper = new QueryWrapper<>();
+	    queryWrapper.ge("orders_ctime", sevenDaysAgo) // 大于等于7天前
+	               .le("orders_ctime", now) // 小于等于当前时间
+	               .select("DATE_FORMAT(orders_ctime, '%Y-%m-%d') as date, COUNT(*) as count")
+	               .groupBy("DATE_FORMAT(orders_ctime, '%Y-%m-%d')")
+	               .orderByAsc("date");
+	    
+	    // 执行查询
+	    List<Map<String, Object>> orderStats = ordersMapper.selectMaps(queryWrapper);
+	    
+	    // 处理查询结果
+	    for (Map<String, Object> stat : orderStats) {
+	        dateList.add(stat.get("date").toString());
+	        orderCountList.add(Integer.parseInt(stat.get("count").toString()));
+	    }
+	    
+	    // 确保返回7天数据（处理可能某天没有订单的情况）
+	    fillMissingDates(dateList, orderCountList, sevenDaysAgo, now);
+	    
+	    result.put("dateList", dateList);
+	    result.put("orderCountList", orderCountList);
+	    return result;
+	}
+
+	// 补全缺失的日期（如果某天没有订单）
+	private void fillMissingDates(List<String> dateList, List<Integer> countList, 
+	                             LocalDateTime start, LocalDateTime end) {
+	    List<String> allDates = new ArrayList<>();
+	    LocalDateTime current = start;
+	    
+	    // 生成7天完整日期列表
+	    while (!current.isAfter(end)) {
+	        allDates.add(current.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+	        current = current.plusDays(1);
+	    }
+	    
+	    // 补全缺失的日期，订单数填0
+	    List<String> newDateList = new ArrayList<>();
+	    List<Integer> newCountList = new ArrayList<>();
+	    
+	    for (String date : allDates) {
+	        newDateList.add(date);
+	        int index = dateList.indexOf(date);
+	        newCountList.add(index != -1 ? countList.get(index) : 0);
+	    }
+	    
+	    dateList.clear();
+	    countList.clear();
+	    dateList.addAll(newDateList);
+	    countList.addAll(newCountList);
 	}
 
 }
