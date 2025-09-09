@@ -172,4 +172,13 @@ public class PersonalService {
 		        // 查询今天注册的用户数量
 		        return userInfoMapper.countUsersByRegisterDate(todayStr);
 		    }
+		//更新账户状态
+			public int resetPassword(int userId,String newPassword) {
+				UpdateWrapper<UserInfo> uw=new UpdateWrapper<>();
+				uw.eq("user_id", userId);
+				  UserInfo user=new UserInfo();
+				  user.setUserPassword(newPassword);
+				  int num=userInfoMapper.update(user,uw);
+				  return num;
+			}
 }

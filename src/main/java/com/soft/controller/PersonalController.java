@@ -112,4 +112,9 @@ public class PersonalController {
 	    public int getTodayNewUsers() {
 	        return personalService.getTodayNewUsers();
 	    }
+	    @RequestMapping("/resetPassword")
+		  public int resetPassword(int userId,String newPassword) {
+			  int num=personalService.resetPassword(userId,newPassword);
+			  return num;
+		  }
 }
