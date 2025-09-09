@@ -4,7 +4,7 @@ Source Host: localhost
 Source Database: lowcarbon
 Target Host: localhost
 Target Database: lowcarbon
-Date: 2025/9/9 9:18:39
+Date: 2025/9/9 9:31:32
 */
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -107,6 +107,20 @@ CREATE TABLE `travel_record` (
   `user_id` int NOT NULL,
   PRIMARY KEY (`travel_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- ----------------------------
+-- Table structure for user_comments
+-- ----------------------------
+CREATE TABLE `user_comments` (
+  `comment_id` int NOT NULL AUTO_INCREMENT COMMENT '评论唯一ID',
+  `comment_user_id` int NOT NULL COMMENT '评论用户ID（关联users.user_id）',
+  `be_commented_user_id` int NOT NULL COMMENT '被评论用户ID（关联users.user_id）',
+  `be_commented_work_id` int NOT NULL COMMENT '被评论的作品id',
+  `comment_content` varchar(255) NOT NULL COMMENT '评论内容',
+  `comment_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '评论日期',
+  `comment_status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '评论状态：1=正常，0=审核中，-1=已删除',
+  PRIMARY KEY (`comment_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ----------------------------
 -- Table structure for user_info
