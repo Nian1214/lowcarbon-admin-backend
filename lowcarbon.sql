@@ -34,8 +34,10 @@ CREATE TABLE `goods` (
   `money_price` decimal(10,2) DEFAULT NULL,
   `goods_type` varchar(50) DEFAULT NULL,
   `goods_image` varchar(200) DEFAULT NULL,
+  `goods_status` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `goods_stock` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   PRIMARY KEY (`goods_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=215 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ----------------------------
 -- Table structure for home_record
@@ -51,6 +53,14 @@ CREATE TABLE `home_record` (
   `user_id` int NOT NULL,
   PRIMARY KEY (`home_action_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `manager` (
+  `manager_name` varchar(10) DEFAULT NULL,
+  `manager_password` varchar(10) DEFAULT NULL,
+  `manager_id` int NOT NULL AUTO_INCREMENT,
+  `manager_avatar` varchar(10) DEFAULT NULL,
+  PRIMARY KEY (`manager_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
 
 -- ----------------------------
 -- Table structure for medal
@@ -85,10 +95,13 @@ CREATE TABLE `orders` (
   `user_id` int DEFAULT NULL,
   `carbon_cost` decimal(10,2) DEFAULT NULL,
   `money_cost` decimal(10,2) DEFAULT NULL,
-  `gnee_name` varchar(50) NOT NULL,
-  `gnee_phone` varchar(15) NOT NULL,
+  `gnee_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `gnee_phone` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `orders_freight` varchar(20) DEFAULT NULL,
+  `orders_ctime` date DEFAULT NULL,
+  `orders_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   PRIMARY KEY (`orders_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=774321324 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ----------------------------
 -- Table structure for travel_record
@@ -131,12 +144,12 @@ CREATE TABLE `user_info` (
   `user_password` varchar(100) NOT NULL,
   `user_address` varchar(255) DEFAULT NULL,
   `user_phone` varchar(15) NOT NULL,
+  `user_remark` varchar(100) DEFAULT NULL,
   `user_avatar` varchar(50) DEFAULT NULL,
-  `user_status` varchar(20) DEFAULT '正常',
-  `user_remark` varchar(20) DEFAULT '正常',
-  `user_register_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `user_register_time` datetime DEFAULT NULL,
+  `user_status` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   PRIMARY KEY (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=57 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ----------------------------
 -- Table structure for user_like
@@ -196,6 +209,7 @@ INSERT INTO `carbon_account` VALUES ('2', '2', '1000.00', '444.00', null, null, 
 INSERT INTO `carbon_account` VALUES ('3', '3', '2000.00', '1000.00', '0', '0', '2025-08-21 15:13:46', '0');
 INSERT INTO `carbon_account` VALUES ('7', '10', '0.00', '0.00', '0', '0', '2025-08-22 10:07:16', '0');
 INSERT INTO `carbon_account` VALUES ('8', '19', '56.00', '56.00', '0', '0', '2025-08-25 15:34:41', '0');
+
 INSERT INTO `goods` VALUES ('1', '水杯', '环保水杯', '2000.00', '14.50', '生活服务', 'https://cbu01.alicdn.com/img/ibank/O1CN014uxndZ1pxcKjEKi62_!!2214834085427-0-cib.jpg');
 INSERT INTO `goods` VALUES ('2', '防晒帽', '防晒', '3000.00', '19.90', '生活服务', 'https://img.alicdn.com/bao/uploaded/O1CN01nv5O7V1MYJXy8yuuI_!!6000000001446-0-yinhe.jpg');
 INSERT INTO `goods` VALUES ('3', '1元公交车优惠券', '1元公交车优惠券', '100.00', '1.00', '出行便利', '1yuan.png');
@@ -223,12 +237,17 @@ INSERT INTO `goods` VALUES ('25', '拉力器', '拉力器', '1300.00', '12.90', 
 INSERT INTO `goods` VALUES ('26', '呼啦圈', '呼啦圈', '700.00', '7.90', '运动健康', 'https://img.alicdn.com/bao/uploaded/i4/2455164953/O1CN018FI3xl1mSWU0UClAP_!!0-item_pic.jpg');
 INSERT INTO `goods` VALUES ('27', '按摩捶', '按摩捶', '800.00', '8.90', '运动健康', 'https://cbu01.alicdn.com/img/ibank/O1CN014MGNMi245lqWq9Pdb_!!1714737340-0-cib.jpg');
 INSERT INTO `goods` VALUES ('28', '健身哑铃', '健身哑铃', '2000.00', '19.90', '运动健康', 'https://img.alicdn.com/bao/uploaded/i4/751752153/O1CN01ibCR6G1Rm7XEOdj5E_!!0-item_pic.jpg');
+
 INSERT INTO `home_record` VALUES ('1', '节水', '111.00', '222', '2025-08-21', '10:28:51', '11100.00', '1');
 INSERT INTO `home_record` VALUES ('2', '节水', '50.00', '100', '2025-08-21', '15:15:56', '5000.00', '1');
 INSERT INTO `home_record` VALUES ('3', '节电', '1000.00', '2000', '2025-08-21', '15:21:48', '100000.00', '3');
 INSERT INTO `home_record` VALUES ('4', '节电', '10.00', '20', '2025-08-23', '14:37:07', '1000.00', '1');
 INSERT INTO `home_record` VALUES ('5', '节水', '10.00', '20', '2025-08-23', '14:41:42', '1000.00', '1');
 INSERT INTO `home_record` VALUES ('6', '节电', '120.00', '240', '2025-08-23', '15:12:32', '12000.00', '1');
+
+INSERT INTO `manager` VALUES ('admin01', '123456', '1', '正常');
+INSERT INTO `manager` VALUES ('admin02', '123456', '2', '禁用');
+
 INSERT INTO `medal` VALUES ('1', '骑行达人', '骑行三次', '1', 'app.media.medal2_1', '0');
 INSERT INTO `medal` VALUES ('2', '公交达人', '乘坐公交车三次', '1', 'app.media.medal10_1', '0');
 INSERT INTO `medal` VALUES ('3', '步行达人', '步行三次', '1', 'app.media.medal12_1', '0');
@@ -245,16 +264,25 @@ INSERT INTO `medal` VALUES ('7', '节电达人', '节电三次', '0', 'app.media
 INSERT INTO `medal` VALUES ('7', '节电达人', '节电三次', '1', 'app.media.medal1_1', '0');
 INSERT INTO `medal` VALUES ('8', '节水达人', '节水三次', '0', 'app.media.medal6', '0');
 INSERT INTO `medal` VALUES ('8', '节水达人', '节水三次', '1', 'app.media.medal6_1', '1');
+
 INSERT INTO `medal_user_info` VALUES ('1', '2025-08-15', '1', '1');
 INSERT INTO `medal_user_info` VALUES ('2', '2025-08-15', '1', '2');
 INSERT INTO `medal_user_info` VALUES ('3', '2025-08-23', '1', '8');
-INSERT INTO `orders` VALUES ('2', '14', '1111', '1', '3000.00', '19.90', 'aaaaa', '15632462598');
-INSERT INTO `orders` VALUES ('3', '1', '11111', '1', '2000.00', '14.50', '111', '15262536498');
-INSERT INTO `orders` VALUES ('4', '1', '11111', '1', '2000.00', '0.00', 'nian', '16325965852');
-INSERT INTO `orders` VALUES ('5', '4', '111', '3', '1000.00', '0.00', '111', '16958265236');
-INSERT INTO `orders` VALUES ('6', '3', '1', '1', '100.00', '0.00', '1', '12345678956');
-INSERT INTO `orders` VALUES ('7', '1', 'Briton', '19', '0.00', '14.50', 'Him', '15345678912');
-INSERT INTO `orders` VALUES ('8', '8', '1111', '1', '300.00', '0.00', 'Norton', '12345678956');
+
+INSERT INTO `orders` VALUES ('774321306', '2', '尼泊尔', '19', '0.00', '11.90', 'Ithaqua', '13123454231', '京东物流', '2025-09-03', 'todorefund');
+INSERT INTO `orders` VALUES ('774321308', '3', '尼泊尔', '19', '100.00', '0.00', 'Naib', '19322352312', '圆通快递', '2025-08-25', 'todopeng');
+INSERT INTO `orders` VALUES ('774321311', '12', '雄安', '19', '1000.00', '0.00', '王小五', '12323465321', '圆通快递', '2025-09-01', 'delivered');
+INSERT INTO `orders` VALUES ('774321312', '5', '上海', '20', '4000.00', '0.00', '奈布', '19322352312', '京东物流', '2025-08-12', 'todorefund');
+INSERT INTO `orders` VALUES ('774321315', '12', '伦敦', '19', '22.00', '0.00', 'Jack', '13354232422', '顺丰速运', '2025-08-13', 'pending');
+INSERT INTO `orders` VALUES ('774321316', '9', '北京', '20', '0.00', '29.90', '戚十一', '12321234213', '圆通快递', '2025-09-02', 'delivered');
+INSERT INTO `orders` VALUES ('774321317', '12', '天津', '17', '3000.00', '0.00', '唐肆', '13234453213', '暂无', '2025-08-13', 'pending');
+INSERT INTO `orders` VALUES ('774321318', '19', '南京', '20', '0.00', '30.00', '盛望', '19342324452', '邮政快递', '2025-08-27', 'Refunded');
+INSERT INTO `orders` VALUES ('774321319', '12', '江苏', '19', '3000.00', '0.00', '江添', '12323465321', '暂无', '2025-08-29', 'delivered');
+INSERT INTO `orders` VALUES ('774321320', '18', '福建', '19', '3000.00', '0.00', '闻时', '12323465321', '申通快递', '2025-08-27', 'todopeng');
+INSERT INTO `orders` VALUES ('774321321', '12', '广东', '19', '3000.00', '0.00', '谢问', '12323465321', '邮政快递', '2025-09-03', 'pending');
+INSERT INTO `orders` VALUES ('774321322', '24', '郑州', '20', '3000.00', '0.00', '南乙', '12323465321', '暂无', '2025-09-04', 'pending');
+INSERT INTO `orders` VALUES ('774321323', '23', 'Shanghai', '19', '500.00', '0.00', 'qin', '13234214357', '申通快递', '2025-09-02', 'todorefund');
+
 INSERT INTO `travel_record` VALUES ('1', '公交', '2025-08-21', '15:02:03', '12.00', 'ziyundongyuan ', 'shuxundalou', 'wu', '24', '480.00', '1');
 INSERT INTO `travel_record` VALUES ('2', '地铁', '2025-08-21', '15:10:15', '20.00', '1', '2', '', '40', '800.00', '1');
 INSERT INTO `travel_record` VALUES ('3', '公交', '2025-08-21', '15:16:57', '12.00', '1', '1', '', '24', '480.00', '1');
@@ -267,40 +295,21 @@ INSERT INTO `travel_record` VALUES ('9', '公交', '2025-08-23', '15:23:35', '2.
 INSERT INTO `travel_record` VALUES ('10', '步行', '2025-08-25', '15:40:30', '2.00', '', '', 'good day', '16', '320.00', '19');
 INSERT INTO `travel_record` VALUES ('11', '自行车', '2025-08-25', '16:12:44', '5.00', '', '', 'wind!!!!!!!!!!!!!!!', '40', '800.00', '19');
 INSERT INTO `travel_record` VALUES ('12', '步行', '2025-08-25', '16:55:20', '1.00', '', '', 'goodgood', '8', '160.00', '1');
-INSERT INTO `user_info` VALUES ('1', 'Norton', '123456', '英国', '17345678956', 'app.media.tou8', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('2', 'Nibe', '123456', '河北', '15642369856', 'app.media.tou4', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('3', 'Jenny', '123456', '秦皇岛', '15642689756', 'app.media.tou5', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('4', '小明', '123456', null, '12352634859', 'app.media.tou4', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('5', '小红', '123456', null, '15263485963', 'app.media.tou1', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('10', 'Marry', '', null, '15682365985', 'app.media.tou2', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('11', 'Jenny', '123456', null, '15682365984', 'app.media.tou7', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('12', 'Danny', '123456', null, '18563529654', 'app.media.tou10', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('13', 'Tom', '123456', null, '18563529657', 'app.media.tou11', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('14', 'xaioming', '123456', null, '15362456895', 'app.media.tou9', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('16', 'xmx', '', null, '18563259645', 'app.media.tou13', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('19', 'Him', '123456', null, '15345678912', 'app.media.head6', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('23', '小草', '', '3333333333', '16352987456', '55667788', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('25', '小花花', '', null, '16523698567', '55667788', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('26', 'grood', '', null, '16589657234', '22222222', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('28', 'aaa', '123456', null, '16589657235', '11111111', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('29', 'bbb', '123456', null, '16589657236', '222222', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('30', 'ccc', '123456', null, '16589657237', '333333', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('31', 'ddd', '123456', null, '16589657238', '4444444', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('32', 'eee', '123456', null, '16589657239', '555555', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('33', 'fff', '123456', null, '16589657221', '666666', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('34', 'ggg', '123456', null, '16589657222', '777777', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('36', 'iii', '123456', null, '16589657224', '9999999', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('38', 'kkk', '123456', null, '16589657226', '000111', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('40', 'mmm', '123456', null, '16589657228', '000333', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('41', 'nnn', '123456', null, '16589657229', '000444', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('42', 'ooo', '123456', null, '16589657231', '000555', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('43', 'ppp', '123456', null, '16589657232', '000666', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('44', 'qqq', '123456', null, '16589657233', '000777', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('45', 'rrr', '123456', null, '16589657234', '000888', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('46', 'sss', '123456', null, '16589657235', '000999', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('47', 'ttt', '123456', null, '16589657236', '111222', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('49', 'vvv', '', null, '16589657693', '111444', '正常', '正常', '2025-09-06 10:27:52');
-INSERT INTO `user_info` VALUES ('53', 'zzz', '123456', null, '16589657242', '111888', '禁用', '', '2025-09-06 10:27:52');
+
+INSERT INTO `user_info` VALUES ('1', 'Norton', '123456', '英国', '12345678956', '', 'app.media.tree2', '2025-09-05 10:43:46', '正常');
+INSERT INTO `user_info` VALUES ('2', 'Nibe', '123456', '河北', '15642369856', '', 'app.media.tree2', '2025-09-04 10:43:51', '正常');
+INSERT INTO `user_info` VALUES ('3', 'Marry', '123456', '秦皇岛', '15642689756', '', 'app.media.tree2', '2025-09-05 12:43:58', '正常');
+INSERT INTO `user_info` VALUES ('4', '小明', '123456', null, '12352634859', null, 'app.media.tree2', '2025-09-03 08:41:59', '禁用');
+INSERT INTO `user_info` VALUES ('10', 'marry', '123456', null, '15682365985', null, null, '2025-08-13 15:46:12', '禁用');
+INSERT INTO `user_info` VALUES ('11', 'Jenny', '123456', null, '15682365984', null, null, '2025-07-16 15:46:22', null);
+INSERT INTO `user_info` VALUES ('13', 'Tom', '123456', null, '18563529657', null, null, '2023-09-06 15:46:37', null);
+INSERT INTO `user_info` VALUES ('14', 'xaioming', '123456', null, '15362456895', null, null, '2025-09-01 15:47:39', null);
+INSERT INTO `user_info` VALUES ('15', 'xiaohong', '123456', null, '15632895645', null, null, null, null);
+INSERT INTO `user_info` VALUES ('16', 'xiaomei', '123456', null, '18563259645', null, null, null, null);
+INSERT INTO `user_info` VALUES ('18', 'LILI', '123', null, '13355578781', null, null, null, null);
+INSERT INTO `user_info` VALUES ('19', 'admin', '123', null, '12345678911', null, 'app.media.head8', null, null);
+INSERT INTO `user_info` VALUES ('20', 'lili', '123', null, '13345678912', null, null, '2025-09-05 14:26:34', '正常');
+
 INSERT INTO `user_work` VALUES ('2', '绿色', '2025-08-16 11:14:47', '6', 'app.media.work2', '3');
 INSERT INTO `user_work` VALUES ('3', '一棵高大的树', '2025-08-16 00:00:00', '10', 'app.media.work3', '3');
 INSERT INTO `user_work` VALUES ('4', '鼠鼠我呀', '2025-08-18 00:00:00', '5', 'app.media.work4', '2');
@@ -318,6 +327,7 @@ INSERT INTO `user_work` VALUES ('21', '等枝桠', '2025-08-21 00:00:00', '1', '
 INSERT INTO `user_work` VALUES ('22', 'oioi', '2025-08-21 00:00:00', '0', 'app.media.work4', '1');
 INSERT INTO `user_work` VALUES ('24', 'meimeisangnei', '2025-08-23 00:00:00', '9', 'app.media.work6', '1');
 INSERT INTO `user_work` VALUES ('25', 'cute cat', '2025-08-25 00:00:00', '0', 'app.media.work5', '19');
+
 INSERT INTO `user_work_like` VALUES ('2', '3', '2', '2025-08-23 17:00:49', '1');
 INSERT INTO `user_work_like` VALUES ('4', '2', '4', '2025-08-23 17:01:07', '1');
 INSERT INTO `user_work_like` VALUES ('5', '4', '6', '2025-08-23 17:01:20', '1');
@@ -327,6 +337,7 @@ INSERT INTO `user_work_like` VALUES ('35', '1', '18', '2025-08-25 15:12:45', '1'
 INSERT INTO `user_work_like` VALUES ('38', '1', '24', '2025-08-25 15:22:47', '1');
 INSERT INTO `user_work_like` VALUES ('39', '19', '24', '2025-08-25 15:36:15', '1');
 INSERT INTO `user_work_like` VALUES ('40', '1', '19', '2025-08-25 16:55:46', '1');
+
 INSERT INTO `work_manager` VALUES ('1', '2', '已审核', '通过', '2025-09-05 15:28:45', null);
 INSERT INTO `work_manager` VALUES ('2', '3', '已审核', '通过', '2025-09-05 15:28:45', null);
 INSERT INTO `work_manager` VALUES ('3', '4', '已审核', '通过', '2025-09-05 15:29:41', null);
