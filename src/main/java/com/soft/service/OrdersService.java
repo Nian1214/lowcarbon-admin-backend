@@ -1,5 +1,7 @@
 package com.soft.service;
 
+import java.sql.Date;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -133,42 +135,45 @@ public class OrdersService {
 	    List<String> dateList = new ArrayList<>();
 	    List<Integer> orderCountList = new ArrayList<>();
 	    
-	    // 获取当前时间和7天前的时间
-	    LocalDateTime now = LocalDateTime.now();
-	    LocalDateTime sevenDaysAgo = now.minusDays(6); // 6天前，包含今天共7天
+	    // 关键修正：使用LocalDate（仅日期）处理，避免时间部分干扰
+	    LocalDate today = LocalDate.now();
+	    LocalDate sevenDaysAgo = today.minusDays(6); // 包含今天共7天（今天-6天前）
 	    
-	    // 按日期分组查询
+	    // 按日期分组查询（注意数据库字段是orders_ctime，类型为date）
 	    QueryWrapper<Orders> queryWrapper = new QueryWrapper<>();
-	    queryWrapper.ge("orders_ctime", sevenDaysAgo) // 大于等于7天前
-	               .le("orders_ctime", now) // 小于等于当前时间
-	               .select("DATE_FORMAT(orders_ctime, '%Y-%m-%d') as date, COUNT(*) as count")
-	               .groupBy("DATE_FORMAT(orders_ctime, '%Y-%m-%d')")
-	               .orderByAsc("date");
+	    // 范围条件修正：用LocalDate的起始和结束日期（不含时间）
+	    queryWrapper.ge("orders_ctime", sevenDaysAgo)  // 大于等于7天前的日期
+	               .le("orders_ctime", today)          // 小于等于今天（不含时间）
+	               .select("orders_ctime as date, COUNT(*) as count")  // 直接用date字段，无需格式化
+	               .groupBy("orders_ctime")
+	               .orderByAsc("orders_ctime");
 	    
 	    // 执行查询
 	    List<Map<String, Object>> orderStats = ordersMapper.selectMaps(queryWrapper);
 	    
-	    // 处理查询结果
+	    // 处理查询结果（日期直接转换为字符串）
 	    for (Map<String, Object> stat : orderStats) {
-	        dateList.add(stat.get("date").toString());
-	        orderCountList.add(Integer.parseInt(stat.get("count").toString()));
+	        // 数据库date类型查询后是java.sql.Date，直接格式化
+	        Date date = (Date) stat.get("date");
+	        dateList.add(date.toLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+	        orderCountList.add(((Number) stat.get("count")).intValue());
 	    }
 	    
-	    // 确保返回7天数据（处理可能某天没有订单的情况）
-	    fillMissingDates(dateList, orderCountList, sevenDaysAgo, now);
+	    // 补全缺失的日期（确保7天完整数据）
+	    fillMissingDates(dateList, orderCountList, sevenDaysAgo, today);
 	    
 	    result.put("dateList", dateList);
 	    result.put("orderCountList", orderCountList);
 	    return result;
 	}
 
-	// 补全缺失的日期（如果某天没有订单）
+	// 补全缺失的日期（参数改为LocalDate，更贴合实际类型）
 	private void fillMissingDates(List<String> dateList, List<Integer> countList, 
-	                             LocalDateTime start, LocalDateTime end) {
+	                             LocalDate start, LocalDate end) {
 	    List<String> allDates = new ArrayList<>();
-	    LocalDateTime current = start;
+	    LocalDate current = start;
 	    
-	    // 生成7天完整日期列表
+	    // 生成7天完整日期列表（仅日期）
 	    while (!current.isAfter(end)) {
 	        allDates.add(current.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 	        current = current.plusDays(1);
