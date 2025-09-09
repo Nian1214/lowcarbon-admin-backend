@@ -34,67 +34,67 @@ public class WorkManageService {
     WorkManageService(PersonalService personalService) {
         this.personalService = personalService;
     }
-	//根据审核状态查询所有列表
-	public List<Map<String, String>> queryWorkByState(String workState) {
-		QueryWrapper<WorkManage> qw=new QueryWrapper<>();
-		qw.eq("manage_state", workState);
-		List<WorkManage> workList=workManageMapper.selectList(qw);
-		List<Integer> workIds=new ArrayList<>();
-		for(WorkManage work:workList) {
-			workIds.add(work.getWorkId());
-		}
-		if (workIds.isEmpty()) {
-	        return new ArrayList<>(); 
-	    }
-		else {
-			QueryWrapper<UserWork> qwu=new QueryWrapper<>();
-			qwu.in("work_id", workIds);
-			List<UserWork> userWorks=userWorkMapper.selectList(qwu);
-			List<Map<String, String>> requestList=new ArrayList<>();
-			for(int i=00;i<userWorks.size();i++) {
-				 Map<String, String> map=new HashMap<String,String>();
-				 UserWork uW=userWorks.get(i);
-				 map.put("workId", uW.getWorkId()+"");
-				 map.put("workTheme", uW.getWorkTheme());
-				 map.put("workReleaseTime",uW.getWorkReleaseTime()+"");
-				 map.put("workTotalLike", uW.getWorkTotalLike()+"");
-				 map.put("workImage", uW.getWorkImage());
-				 map.put("userId",uW.getUserId()+"");
-				 requestList.add(map);	 
-			}
-			return requestList;
-		}
-	}
-	public List<Map<String, String>> queryWorkByResult(String manageResult) {
-		QueryWrapper<WorkManage> qw=new QueryWrapper<>();
-		qw.eq("manage_state", "已审核").eq("manage_result", manageResult);
-		List<WorkManage> workList=workManageMapper.selectList(qw);
-		List<Integer> workIds=new ArrayList<>();
-		for(WorkManage work:workList) {
-			workIds.add(work.getWorkId());
-		}
-		if (workIds.isEmpty()) {
-	        return new ArrayList<>(); 
-	    }
-		else {
-			QueryWrapper<UserWork> qwu=new QueryWrapper<>();
-			qwu.in("work_id", workIds);
-			List<UserWork> userWorks=userWorkMapper.selectList(qwu);
-			List<Map<String, String>> requestList=new ArrayList<>();
-			for(int i=00;i<userWorks.size();i++) {
-				 Map<String, String> map=new HashMap<String,String>();
-				 UserWork uW=userWorks.get(i);
-				 map.put("workId", uW.getWorkId()+"");
-				 map.put("workTheme", uW.getWorkTheme());
-				 map.put("workReleaseTime",uW.getWorkReleaseTime()+"");
-				 map.put("workTotalLike", uW.getWorkTotalLike()+"");
-				 map.put("workImage", uW.getWorkImage());
-				 map.put("userId",uW.getUserId()+"");
-				 requestList.add(map);	 
-			}
-			return requestList;
-		}
-	}
+//	//根据审核状态查询所有列表
+//	public List<Map<String, String>> queryWorkByState(String workState) {
+//		QueryWrapper<WorkManage> qw=new QueryWrapper<>();
+//		qw.eq("manage_state", workState);
+//		List<WorkManage> workList=workManageMapper.selectList(qw);
+//		List<Integer> workIds=new ArrayList<>();
+//		for(WorkManage work:workList) {
+//			workIds.add(work.getWorkId());
+//		}
+//		if (workIds.isEmpty()) {
+//	        return new ArrayList<>(); 
+//	    }
+//		else {
+//			QueryWrapper<UserWork> qwu=new QueryWrapper<>();
+//			qwu.in("work_id", workIds);
+//			List<UserWork> userWorks=userWorkMapper.selectList(qwu);
+//			List<Map<String, String>> requestList=new ArrayList<>();
+//			for(int i=00;i<userWorks.size();i++) {
+//				 Map<String, String> map=new HashMap<String,String>();
+//				 UserWork uW=userWorks.get(i);
+//				 map.put("workId", uW.getWorkId()+"");
+//				 map.put("workTheme", uW.getWorkTheme());
+//				 map.put("workReleaseTime",uW.getWorkReleaseTime()+"");
+//				 map.put("workTotalLike", uW.getWorkTotalLike()+"");
+//				 map.put("workImage", uW.getWorkImage());
+//				 map.put("userId",uW.getUserId()+"");
+//				 requestList.add(map);	 
+//			}
+//			return requestList;
+//		}
+//	}
+//	public List<Map<String, String>> queryWorkByResult(String manageResult) {
+//		QueryWrapper<WorkManage> qw=new QueryWrapper<>();
+//		qw.eq("manage_state", "已审核").eq("manage_result", manageResult);
+//		List<WorkManage> workList=workManageMapper.selectList(qw);
+//		List<Integer> workIds=new ArrayList<>();
+//		for(WorkManage work:workList) {
+//			workIds.add(work.getWorkId());
+//		}
+//		if (workIds.isEmpty()) {
+//	        return new ArrayList<>(); 
+//	    }
+//		else {
+//			QueryWrapper<UserWork> qwu=new QueryWrapper<>();
+//			qwu.in("work_id", workIds);
+//			List<UserWork> userWorks=userWorkMapper.selectList(qwu);
+//			List<Map<String, String>> requestList=new ArrayList<>();
+//			for(int i=00;i<userWorks.size();i++) {
+//				 Map<String, String> map=new HashMap<String,String>();
+//				 UserWork uW=userWorks.get(i);
+//				 map.put("workId", uW.getWorkId()+"");
+//				 map.put("workTheme", uW.getWorkTheme());
+//				 map.put("workReleaseTime",uW.getWorkReleaseTime()+"");
+//				 map.put("workTotalLike", uW.getWorkTotalLike()+"");
+//				 map.put("workImage", uW.getWorkImage());
+//				 map.put("userId",uW.getUserId()+"");
+//				 requestList.add(map);	 
+//			}
+//			return requestList;
+//		}
+//	}
 	//根据处理时间查询所有动态,返回动态信息和处理信息
 	public Page<UserWorkWithManage> queryAllWithManage(int current, int size,ViolationQuerySelect select) {
 		Page<WorkManage> page=new Page<>(current,size);
@@ -201,8 +201,7 @@ public class WorkManageService {
 		
 	}
 	//根据id查询当前动态的审核情况
-	public WorkManage queryOne(int id) {
-		
+	public WorkManage queryOne(int id) {	
 		return workManageMapper.selectById(id);
 	}
 	//批量通过
