@@ -17,9 +17,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.soft.dto.UserWorkWithManage;
 import com.soft.dto.ViolationQuerySelect;
 import com.soft.dto.WorkManageSelect;
+import com.soft.entity.UserComment;
 import com.soft.entity.UserWork;
 
 import com.soft.entity.WorkManage;
+import com.soft.mapper.UserCommentMapper;
 import com.soft.mapper.UserWorkMapper;
 import com.soft.mapper.WorkManageMapper;
 
@@ -29,8 +31,10 @@ public class WorkManageService {
     private final PersonalService personalService;
 	@Autowired
 	private WorkManageMapper workManageMapper;
-	@Autowired UserWorkMapper userWorkMapper;
-
+	@Autowired 
+	private UserWorkMapper userWorkMapper;
+    @Autowired
+    private UserCommentMapper userCommentMapper;
     WorkManageService(PersonalService personalService) {
         this.personalService = personalService;
     }
@@ -175,16 +179,6 @@ public class WorkManageService {
 		QueryWrapper<WorkManage> qw=new QueryWrapper<>();
 		qw.eq("manage_time", now).eq("manage_result","驳回");
 		long count=workManageMapper.selectCount(qw);
-//		 LocalDateTime startTime;
-//	     LocalDateTime endTime;
-//		startTime = now.minus(1, ChronoUnit.DAYS).withHour(0).withMinute(0).withSecond(0).withNano(0);
-//        endTime = now.minus(1, ChronoUnit.DAYS).withHour(23).withMinute(59).withSecond(59).withNano(999_999_999);
-//		QueryWrapper<WorkManage> qw1=new QueryWrapper<>();
-//		qw1.eq("manage_time", startTime).eq("manage_result","驳回");
-//		Long count1=workManageMapper.selectCount(qw1);
-//		QueryWrapper<WorkManage> qw2=new QueryWrapper<>();
-//		qw2.eq("manage_time", endTime).eq("manage_result","驳回");
-//		long count2=workManageMapper.selectCount(qw2);
 		return count;
 	}
 	//修改审核结果
@@ -209,6 +203,19 @@ public class WorkManageService {
 		// TODO Auto-generated method stub
 		return 0;
 	}
-
+	//删除评论
+	public int DelComment(UserComment comment) {
+		if(comment.getCommentStatus()==0||comment.getCommentStatus()==1) {
+			comment.setCommentStatus(-1);
+			long currentTimeMillis = System.currentTimeMillis();
+			comment.setCommentDate(new Date(currentTimeMillis));
+		}
+		return userCommentMapper.updateById(comment);
+	}
+    //查询一个评论
+	public UserComment queryOneComment(int id) {
+		return userCommentMapper.selectById(id);
+	}
+	
 	
 }

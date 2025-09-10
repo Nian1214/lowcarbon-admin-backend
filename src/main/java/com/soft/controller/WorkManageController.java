@@ -21,6 +21,7 @@ import com.soft.dto.WorkCommentSelect;
 import com.soft.dto.WorkManageRequest;
 import com.soft.dto.WorkManageSelect;
 import com.soft.dto.workCommentWithInfo;
+import com.soft.entity.UserComment;
 import com.soft.entity.UserInfo;
 import com.soft.entity.UserWork;
 import com.soft.entity.WorkManage;
@@ -123,5 +124,24 @@ public class WorkManageController {
 			int size=select.getSize();
 			WorkCommentSelect select2=select.getSelect();
 			return userCommentService.WorkCommentManage(current,size,select2);
+		}
+		//删除评论
+		@RequestMapping("/DelComment")
+		public Map<String, String> DelComment(@RequestBody UserComment comment){
+			int num=workManageService.DelComment(comment);
+			Map<String,String> restMap=new HashMap<>();
+			if(num==1) {
+				restMap.put("state","success");
+				restMap.put("massage", "删除成功");
+			}else {
+				restMap.put("state","false");
+				restMap.put("massage", "删除失败");
+			}
+			return restMap;
+		}
+		//查询一个评论
+		@RequestMapping("/queryOneComment")
+		public UserComment queryOneComment(int id) {
+			return workManageService.queryOneComment(id);
 		}
 }
