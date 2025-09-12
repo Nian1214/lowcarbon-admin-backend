@@ -18,10 +18,12 @@ import com.soft.dto.UserWorkWithManage;
 import com.soft.dto.ViolationQuerySelect;
 import com.soft.dto.WorkManageSelect;
 import com.soft.entity.UserComment;
+import com.soft.entity.UserInfo;
 import com.soft.entity.UserWork;
 
 import com.soft.entity.WorkManage;
 import com.soft.mapper.UserCommentMapper;
+import com.soft.mapper.UserInfoMapper;
 import com.soft.mapper.UserWorkMapper;
 import com.soft.mapper.WorkManageMapper;
 
@@ -35,6 +37,8 @@ public class WorkManageService {
 	private UserWorkMapper userWorkMapper;
     @Autowired
     private UserCommentMapper userCommentMapper;
+    @Autowired
+    private UserInfoMapper userInfoMapper;
     WorkManageService(PersonalService personalService) {
         this.personalService = personalService;
     }
@@ -160,6 +164,8 @@ public class WorkManageService {
 			  dto.setWorkTheme(userWork.getWorkTheme());
 			  dto.setWorkTotalLike(userWork.getWorkTotalLike());
 			  dto.setUserId(userWork.getUserId());
+			  UserInfo userInfo=userInfoMapper.selectById(userWork.getUserId());
+			  dto.setUserPhone(userInfo.getUserPhone());
 			  resultList.add(dto);
 		  }
 		resultPage.setRecords(resultList);

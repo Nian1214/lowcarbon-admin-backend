@@ -19,6 +19,14 @@ public class UserWorkWithManage {
 	private String manageResult;
 	private Date manageTime;
 	private String manageReson;
+	private String userPhone;
+	
+	public String getUserPhone() {
+		return userPhone;
+	}
+	public void setUserPhone(String userPhone) {
+		this.userPhone = userPhone;
+	}
 	public String getManageReson() {
 		return manageReson;
 	}

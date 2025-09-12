@@ -119,11 +119,13 @@ public class UserCommentService {
 			  UserInfo commentUser=userInfoMapper.selectById(comment.getCommentUserId());
 			  result.setCommentUserId(commentUser.getUserId());
 			  result.setCommentuserName(commentUser.getUserName());
-			  result.setCommentuserName(commentUser.getUserPhone());
+			  result.setCommentuserPhone(commentUser.getUserPhone());
+			 // result.setCommentuserName(commentUser.getUserPhone());
 			  UserInfo beCommentUser=userInfoMapper.selectById(comment.getBeCommentedUserId());
 			  result.setBeCommentedUserId(beCommentUser.getUserId());
 			  result.setBeCommentuserName(beCommentUser.getUserName());
-			  result.setBeCommentuserName(beCommentUser.getUserName());
+			  result.setBeCommentuserPhone(beCommentUser.getUserPhone());
+			 // result.setBeCommentuserName(beCommentUser.getUserName());
 			  lastList.add(result);
 		  }
 		  resultPage.setTotal(listOne.size());
